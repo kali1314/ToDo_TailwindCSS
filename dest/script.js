@@ -12,18 +12,20 @@ const confirmYes = document.getElementById('confirmYes');
 const confirmNo = document.getElementById('confirmNo');
 // function for Showing tasks from todo array
 const displayTodos = () => {
-    // cleare the  task list
+    // clear the task list
     taskList.innerHTML = '';
     todo_array.forEach(todo => {
         const li = document.createElement('li');
-        li.className = 'task';
-        if (todo.completed)
-            li.classList.add('completed');
+        li.className = 'task flex justify-between items-center p-2 bg-white rounded-md mb-2 shadow-sm';
+        if (todo.completed) {
+            li.classList.add('completed', 'line-through', 'text-gray-500', 'bg-gray-100');
+        }
         li.dataset.id = todo.id;
         const span = document.createElement('span');
         span.textContent = todo.task;
+        span.className = 'flex-1 text-base';
         const trashIcon = document.createElement('i');
-        trashIcon.className = 'fa-solid fa-trash';
+        trashIcon.className = 'fa-solid fa-trash text-red-500 cursor-pointer hover:text-red-600';
         // function for trash icon
         trashIcon.addEventListener('click', (e) => {
             e.stopImmediatePropagation();
@@ -37,7 +39,7 @@ const displayTodos = () => {
         taskList.appendChild(li);
     });
 };
-// toggle task completeion
+// toggle task completion
 const ToggleComplete = (id) => {
     const todo = todo_array.find(t => t.id === id);
     if (todo) {
@@ -49,13 +51,13 @@ const ToggleComplete = (id) => {
 // task delete confirmation
 const taskDelete = (id) => {
     todo_delete = id;
-    // displaying the error message
-    confirmModel.style.display = 'block';
+    // displaying the modal
+    confirmModel.classList.remove('hidden');
 };
-// hide model
+// hide modal
 const hideModel = () => {
     todo_delete = null;
-    confirmModel.style.display = 'none';
+    confirmModel.classList.add('hidden');
 };
 // confirm delete
 const deleteTodo = () => {
@@ -64,14 +66,14 @@ const deleteTodo = () => {
         savedTodos();
         displayTodos();
         hideModel();
+        showSuccessMessage('Task deleted successfully!', 'success');
     }
 };
 // save todos to localStorage
 const savedTodos = () => {
     localStorage.setItem('todo_array', JSON.stringify(todo_array));
-    // displayTodos();
 };
-//  load todos to loaclStorage
+// load todos from localStorage
 const loadTodos = () => {
     const stored = localStorage.getItem('todo_array');
     if (stored) {
@@ -79,12 +81,13 @@ const loadTodos = () => {
     }
     displayTodos();
 };
-// show Temporary success message
-const showSuccessMessage = (message) => {
+// show Temporary success or error message
+const showSuccessMessage = (message, type = 'success') => {
     successMessage.textContent = message;
-    successMessage.style.color = 'green';
+    successMessage.className = `text-center font-bold mb-2.5 ${type === 'success' ? 'text-green-600' : 'text-red-600'}`;
     setTimeout(() => {
         successMessage.textContent = '';
+        successMessage.className = 'text-center font-bold mb-2.5';
     }, 2000);
 };
 // Handle form submission
@@ -95,17 +98,16 @@ taskForm.addEventListener('submit', (e) => {
         const newTodo = {
             id: crypto.randomUUID(),
             task: taskText,
-            completed: false
+            completed: false,
         };
         todo_array.push(newTodo);
         savedTodos();
         displayTodos();
         taskInput.value = '';
-        showSuccessMessage('Task added successfully!');
+        showSuccessMessage('Task added successfully!', 'success');
     }
     else {
-        successMessage.textContent = "Please enter a task.";
-        successMessage.style.color = "red";
+        showSuccessMessage('Please enter a task.', 'error');
     }
 });
 // Modal events
